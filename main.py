@@ -55,9 +55,10 @@ def _segment(s):
     x = int.from_bytes(s, "little")
     y = (x ^ (x >> 8)).to_bytes(n, "little")  # y[i] == 0 iff s[i] == s[i+1]
     z = y.translate(bytes([1] + [0] * 255))   # 1 inside a run, 0 at its end
-    inter = bytearray(2 * n)
+    # Ones first, then overwrite the even slots with the letters: one
+    # allocation less than building b"1" * n for the odd slots.
+    inter = bytearray(b"1" * (2 * n))
     inter[0::2] = s
-    inter[1::2] = b"1" * n
     parts = []
     ap = parts.append
     pos = 0
